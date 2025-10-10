@@ -8,7 +8,6 @@ set(DO_PRECOMPILE TRUE)
 
 add_library(common_pch
     pch.cpp
-    TscClock.cpp
 )
 target_include_directories(common_pch PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/override)
 target_link_libraries(common_pch PUBLIC

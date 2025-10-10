@@ -20,7 +20,7 @@ size_t CountExpanded(uint64_t pebble) {
             }
             unsigned digits = LogPlusOne<10>(pebble);
             if (digits % 2 == 0) {
-                size_t power = Power(10_size_t, digits / 2);
+                size_t power = Power(10z, digits / 2);
                 return CountExpanded<depth - 1>(pebble / power) + CountExpanded<depth - 1>(pebble % power);
             }
             return CountExpanded<depth - 1>(pebble * 2024);

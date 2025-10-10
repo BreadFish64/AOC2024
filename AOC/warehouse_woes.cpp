@@ -6,7 +6,7 @@ size_t GPSSum(const InputGrid<const char> warehouse) {
     size_t sum{0};
     for (int32_t y{1}; y < warehouse.extent(0) - 1; ++y) {
         for (int32_t x{1}; x < warehouse.extent(1) - 1; ++x) {
-            sum += (warehouse[y, x] == box) ? (100_size_t * y + x) : 0;
+            sum += (warehouse[y, x] == box) ? (100z * y + x) : 0;
         }
     }
     return sum;

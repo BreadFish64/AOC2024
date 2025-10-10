@@ -55,18 +55,6 @@ namespace views = ranges::views;
 using int128_t  = signed __int128;
 using uint128_t = unsigned __int128;
 
-constexpr std::int64_t operator""_int64_t(unsigned long long x) {
-    return static_cast<std::int64_t>(x);
-}
-
-constexpr std::uint64_t operator""_uint64_t(unsigned long long x) {
-    return static_cast<std::uint64_t>(x);
-}
-
-constexpr std::size_t operator""_size_t(unsigned long long x) {
-    return static_cast<std::size_t>(x);
-}
-
 template <typename I>
 constexpr I AlignUp(I x, I alignment) {
     x = x + alignment - 1;

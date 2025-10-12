@@ -29,7 +29,7 @@ size_t TriGroupCount(const ConnectionMap& connectionMap) {
         if (aId[0] != 't' || aConn.size() < 2) {
             continue;
         }
-        for (const auto& [bId, cId] : views::cartesian_product(aConn, aConn)) {
+        for (const auto& [bId, cId] : ranges::views::cartesian_product(aConn, aConn)) {
             const auto& bConn = connectionMap.at(bId);
             const auto& cConn = connectionMap.at(cId);
             if (bConn.contains(cId) && cConn.contains(bId)) {
@@ -77,7 +77,7 @@ std::string Password(const ConnectionMap& connectionMap) {
             nextIntersectionMap.clear();
         }
     }
-    return maxGroup | views::transform(Constructor<std::string_view>{}) | views::join(',') | ranges::to<std::string>;
+    return maxGroup | std::views::transform(Constructor<std::string_view>{}) | std::views::join_with(',') | ranges::to<std::string>;
 };
 
 } // namespace

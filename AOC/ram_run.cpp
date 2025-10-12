@@ -29,7 +29,7 @@ namespace {
 std::pmr::unsynchronized_pool_resource pool;
 
 std::vector<Pos2D> Parse(const std::string_view input) {
-    return input | Split('\n') | views::transform([](std::string_view line) {
+    return input | Split('\n') | std::views::transform([](std::string_view line) {
                const size_t comma = line.find(',');
                return Pos2D{ParseNumber<int32_t>(line.substr(comma + 1)), ParseNumber<int32_t>(line.substr(0, comma))};
            }) |
@@ -79,7 +79,7 @@ int32_t Part1(const std::span<const Pos2D> bytes, const int32_t gridDim, const s
 std::pair<int32_t, int32_t> Part2(const std::span<const Pos2D> bytes, const int32_t gridDim,
                                   const size_t minFallenCount) {
     const size_t cutoff = *ranges::lower_bound(
-        views::closed_iota(minFallenCount, bytes.size()), std::numeric_limits<int32_t>::max(), std::less{},
+        ranges::views::closed_iota(minFallenCount, bytes.size()), std::numeric_limits<int32_t>::max(), std::less{},
         [&bytes, gridDim](const size_t fallenCount) { return BFS(std::span{bytes}.first(fallenCount), gridDim); });
     return {bytes[cutoff - 1].x(), bytes[cutoff - 1].y()};
 }

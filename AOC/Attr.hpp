@@ -7,5 +7,5 @@
 #else
 #define attr_noinline msvc::noinline
 #define attr_forceinline msvc::forceinline
-#define attr_flatten
+#define attr_flatten msvc::flatten
 #endif

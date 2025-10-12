@@ -2,7 +2,7 @@ namespace {
 
 auto Parse(std::string_view input) {
     return input | Split('\n') |
-           views::transform([](std::string_view line) { return line | ParseNumbers<int32_t> | ranges::to_vector; }) |
+           std::views::transform([](std::string_view line) { return line | ParseNumbers<int32_t> | ranges::to_vector; }) |
            ranges::to_vector;
 }
 
@@ -30,7 +30,8 @@ size_t CountSafeWithMargin(auto&& reports) {
             return true;
         }
         for (std::size_t discard = 0; discard < report.size(); ++discard) {
-            if (ReportIsSafe(views::concat(report | views::take(discard), report | views::drop(discard + 1)))) {
+            if (ReportIsSafe(
+                    ranges::views::concat(report | std::views::take(discard), report | std::views::drop(discard + 1)))) {
                 return true;
             }
         }

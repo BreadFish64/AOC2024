@@ -42,7 +42,6 @@
 #include <boost/unordered/unordered_flat_set.hpp>
 
 #include "Attr.hpp"
-#include "Fnv.hpp"
 #include "Mdspan.hpp"
 #include "SemaphoreMutex.hpp"
 
@@ -99,28 +98,35 @@ inline std::tuple<F, F> SolveQuadratic(F a, F b, F c) {
     F r2a     = 1.0 / (2.0 * a);
     F lower   = (-b - radical) * r2a;
     F upper   = (-b + radical) * r2a;
-    if (lower > upper) std::swap(lower, upper);
+    if (lower > upper) {
+        std::swap(lower, upper);
+    }
     return {lower, upper};
 }
 
 template <std::integral I>
 constexpr I ModularMultiplicativeInverse(I a, I m) {
     const I m0 = m;
-    I x0 = 0, x1 = 1;
-    if (m0 == 1) return 0;
+    I x0       = 0;
+    I x1       = 1;
+    if (m0 == 1) {
+        return 0;
+    }
     while (a > 1) {
         I q = a / m;
         a   = std::exchange(m, a % m);
         x1  = std::exchange(x0, x1 - q * x0);
     }
-    if (x1 < 0) x1 += m0;
+    if (x1 < 0) {
+        x1 += m0;
+    }
     return x1;
 }
 
 template <std::integral I>
 constexpr I ChineseRemainderTheorem(std::span<const I> modulos, std::span<const I> remainders) {
     const I product = ranges::accumulate(modulos, I{1}, std::multiplies{});
-    I result        = ranges::accumulate(views::zip(modulos, remainders), I{}, std::plus{}, [product](const auto& it) {
+    I result = ranges::accumulate(ranges::views::zip(modulos, remainders), I{}, std::plus{}, [product](const auto& it) {
         const auto [modulo, remainder] = it;
         I pp                           = product / modulo;
         return remainder * ModularMultiplicativeInverse(pp, modulo) * pp;
@@ -168,42 +174,41 @@ template <std::unsigned_integral U>
 
 template <>
 [[attr_flatten]] constexpr std::uint32_t Bitreverse<std::uint32_t>(std::uint32_t x) noexcept {
-    if (std::is_constant_evaluated()) {
+    if consteval {
         return BitreversePortable<std::uint32_t>(x);
-    } else {
-        x              = std::byteswap(x);
-        __m128i x_32x4 = _mm_set1_epi32(x);
-        const __m128i slMask_32x4 =
-            _mm_set_epi32(0x01010101ULL << 0, 0x01010101ULL << 1, 0x01010101ULL << 2, 0x01010101ULL << 3);
-        const __m128i srMask_32x4 =
-            _mm_set_epi32(0x01010101ULL << 7, 0x01010101ULL << 6, 0x01010101ULL << 4, 0x01010101ULL << 4);
-        const __m128i shift_32x4   = _mm_set_epi32(7, 5, 3, 1);
-        const __m128i xl_32x4      = _mm_sllv_epi32(_mm_and_si128(x_32x4, slMask_32x4), shift_32x4);
-        const __m128i xr_32x4      = _mm_srlv_epi32(_mm_and_si128(x_32x4, srMask_32x4), shift_32x4);
-        x_32x4                     = _mm_or_si128(xl_32x4, xr_32x4);
-        const std::uint64_t x_32x2 = _mm_extract_epi64(x_32x4, 0) | _mm_extract_epi64(x_32x4, 0);
-        return static_cast<std::uint32_t>(x_32x2) | static_cast<std::uint32_t>(x_32x2 >> 32);
     }
+    x              = std::byteswap(x);
+    __m128i x_32x4 = _mm_set1_epi32(x);
+    const __m128i slMask_32x4 =
+        _mm_set_epi32(0x01010101ULL << 0, 0x01010101ULL << 1, 0x01010101ULL << 2, 0x01010101ULL << 3);
+    const __m128i srMask_32x4  = _mm_set_epi32(static_cast<int32_t>(0x01010101ULL << 7), 0x01010101ULL << 6,
+                                               0x01010101ULL << 4, 0x01010101ULL << 4);
+    const __m128i shift_32x4   = _mm_set_epi32(7, 5, 3, 1);
+    const __m128i xl_32x4      = _mm_sllv_epi32(_mm_and_si128(x_32x4, slMask_32x4), shift_32x4);
+    const __m128i xr_32x4      = _mm_srlv_epi32(_mm_and_si128(x_32x4, srMask_32x4), shift_32x4);
+    x_32x4                     = _mm_or_si128(xl_32x4, xr_32x4);
+    const std::uint64_t x_32x2 = _mm_extract_epi64(x_32x4, 0) | _mm_extract_epi64(x_32x4, 0);
+    return static_cast<std::uint32_t>(x_32x2) | static_cast<std::uint32_t>(x_32x2 >> 32);
 }
 
 template <>
 [[attr_flatten]] constexpr std::uint64_t Bitreverse<std::uint64_t>(std::uint64_t x) noexcept {
-    if (std::is_constant_evaluated()) {
+    if consteval {
         return BitreversePortable<std::uint64_t>(x);
-    } else {
-        x                         = std::byteswap(x);
-        __m256i x_64x4            = _mm256_set1_epi64x(x);
-        const __m256i slMask_64x4 = _mm256_set_epi64x(0x0101010101010101ULL << 0, 0x0101010101010101ULL << 1,
-                                                      0x0101010101010101ULL << 2, 0x0101010101010101ULL << 3);
-        const __m256i srMask_64x4 = _mm256_set_epi64x(0x0101010101010101ULL << 7, 0x0101010101010101ULL << 6,
-                                                      0x0101010101010101ULL << 4, 0x0101010101010101ULL << 4);
-        const __m256i shift_64x4  = _mm256_set_epi64x(7, 5, 3, 1);
-        const __m256i xl_64x4     = _mm256_sllv_epi64(_mm256_and_si256(x_64x4, slMask_64x4), shift_64x4);
-        const __m256i xr_64x4     = _mm256_srlv_epi64(_mm256_and_si256(x_64x4, srMask_64x4), shift_64x4);
-        x_64x4                    = _mm256_or_si256(xl_64x4, xr_64x4);
-        __m128i x_64x2 = _mm_or_si128(_mm256_extracti128_si256(x_64x4, 0), _mm256_extracti128_si256(x_64x4, 1));
-        return _mm_extract_epi64(x_64x2, 0) | _mm_extract_epi64(x_64x2, 1);
     }
+    x                         = std::byteswap(x);
+    __m256i x_64x4            = _mm256_set1_epi64x(x);
+    const __m256i slMask_64x4 = _mm256_set_epi64x(0x0101010101010101ULL << 0, 0x0101010101010101ULL << 1,
+                                                  0x0101010101010101ULL << 2, 0x0101010101010101ULL << 3);
+    const __m256i srMask_64x4 =
+        _mm256_set_epi64x(static_cast<int64_t>(0x0101010101010101ULL << 7), 0x0101010101010101ULL << 6,
+                          0x0101010101010101ULL << 4, 0x0101010101010101ULL << 4);
+    const __m256i shift_64x4 = _mm256_set_epi64x(7, 5, 3, 1);
+    const __m256i xl_64x4    = _mm256_sllv_epi64(_mm256_and_si256(x_64x4, slMask_64x4), shift_64x4);
+    const __m256i xr_64x4    = _mm256_srlv_epi64(_mm256_and_si256(x_64x4, srMask_64x4), shift_64x4);
+    x_64x4                   = _mm256_or_si256(xl_64x4, xr_64x4);
+    __m128i x_64x2           = _mm_or_si128(_mm256_extracti128_si256(x_64x4, 0), _mm256_extracti128_si256(x_64x4, 1));
+    return _mm_extract_epi64(x_64x2, 0) | _mm_extract_epi64(x_64x2, 1);
 }
 
 [[gnu::always_inline]] inline std::uint32_t popcount(uint128_t i) {
@@ -336,29 +341,27 @@ constexpr bool IsPunct(char c) {
     return IsGraph(c) && !IsAlNum(c);
 }
 
-constexpr auto ChunkToStringView = views::transform([](auto&& chunk) {
+constexpr auto ChunkToStringView = ranges::views::transform([](auto&& chunk) {
     return std::string_view{&*ranges::begin(chunk), static_cast<std::size_t>(ranges::distance(chunk))};
 });
 
 constexpr auto SplitWs =
-    views::drop_while(IsNotGraph) |
-    views::split_when([](ranges::bidirectional_iterator auto begin, ranges::bidirectional_iterator auto end) {
-        auto whitespace_end = std::find_if(begin, end, IsGraph);
+    ranges::views::drop_while(IsNotGraph) |
+    ranges::views::split_when([](ranges::bidirectional_iterator auto begin, ranges::bidirectional_iterator auto end) {
+        auto whitespace_end = std::ranges::find_if(begin, end, IsGraph);
         return std::make_pair(begin != whitespace_end, whitespace_end);
     }) |
     ChunkToStringView;
 
 constexpr auto Split(const auto& c) {
-    return views::split(c) | ChunkToStringView;
+    return ranges::views::split(c) | ChunkToStringView;
 }
 
-// template <typename Fun>
-// constexpr auto ApplyView(Fun fun) {
-//     return views::transform([mutable fun = std::move(fun)](T&& args) < typename T >
-//                             { return std::apply(fun, std::forward<T>(args)); });
-// }
-
-constexpr auto AsPointers = std::views::transform([](auto& ref) { return std::addressof(ref); });
+template <typename Fun>
+constexpr auto ApplyView(Fun&& fun) {
+    return std::views::transform(
+        [fun = std::forward<Fun>(fun)]<class T>(T&& args) mutable { return std::apply(fun, std::forward<T>(args)); });
+}
 
 [[attr_noinline]]
 inline void ThrowError(const std::errc errc) {
@@ -378,13 +381,15 @@ inline void ThrowError(const std::errc errc) {
 template <typename T, int base = 10>
 inline T ParseNumber(std::string_view str) {
     T val{};
-    if (str.front() == '+') str.remove_prefix(1);
+    if (str.front() == '+') {
+        str.remove_prefix(1);
+    }
     ThrowOnError(std::from_chars(str.data(), str.data() + str.size(), val, base));
     return val;
 }
 
 template <typename T>
-constexpr auto ParseNumbers = SplitWs | views::transform(ParseNumber<T>);
+constexpr auto ParseNumbers = SplitWs | ranges::views::transform(ParseNumber<T>);
 
 template <typename T>
 concept TupleLike = requires {
@@ -509,16 +514,10 @@ struct StopWatch {
 template <typename T>
 struct Constructor {
     template <typename... Args>
-    T operator()(Args&&... args) const {
-        return T{std::forward<Args>(args)...};
+    static constexpr T operator()(Args&&... args) noexcept(std::is_nothrow_constructible_v<T, Args...>) {
+        return T(std::forward<Args>(args)...);
     }
 };
-
-template <TupleLike T>
-auto ToExtent(const T& tuple) {
-    using Extents = dextents<std::remove_cvref_t<std::tuple_element<0, T>>, std::tuple_size_v<T>>;
-    return std::make_from_tuple<Extents>(tuple);
-}
 
 template <std::weakly_incrementable... I>
 constexpr auto MultiFor(I... ends) {
@@ -544,37 +543,6 @@ constexpr auto PointerProject(R (T::*member)() const) {
         return std::invoke(member, *p);
     };
 }
-
-struct bsearch_includes_fn {
-    template <
-        std::input_iterator I1, std::sentinel_for<I1> S1, std::input_iterator I2, std::sentinel_for<I2> S2,
-        class Proj1 = std::identity, class Proj2 = std::identity,
-        std::indirect_strict_weak_order<std::projected<I1, Proj1>, std::projected<I2, Proj2>> Comp = std::ranges::less>
-    constexpr bool operator()(I1 first1, S1 last1, I2 first2, S2 last2, Comp comp = {}, Proj1 proj1 = {},
-                              Proj2 proj2 = {}) const {
-        for (; first2 != last2; ++first2) {
-            first1 =
-                std::ranges::lower_bound(first1, last1, std::invoke(proj2, *first2), std::ref(comp), std::ref(proj1));
-            if (first1 == last1) {
-                return false;
-            }
-            if (std::invoke(comp, std::invoke(proj2, *first2), std::invoke(proj1, *first1))) { return false; }
-        }
-        return true;
-    }
-
-    template <std::ranges::input_range R1, std::ranges::input_range R2, class Proj1 = std::identity,
-              class Proj2 = std::identity,
-              std::indirect_strict_weak_order<std::projected<std::ranges::iterator_t<R1>, Proj1>,
-                                              std::projected<std::ranges::iterator_t<R2>, Proj2>>
-                  Comp = ranges::less>
-    constexpr bool operator()(R1&& r1, R2&& r2, Comp comp = {}, Proj1 proj1 = {}, Proj2 proj2 = {}) const {
-        return (*this)(std::ranges::begin(r1), std::ranges::end(r1), std::ranges::begin(r2), std::ranges::end(r2),
-                       std::ref(comp), std::ref(proj1), std::ref(proj2));
-    }
-};
-
-inline constexpr auto bsearch_includes = bsearch_includes_fn{};
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 

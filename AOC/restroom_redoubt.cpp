@@ -50,7 +50,7 @@ void AocMain(std::string_view input) {
     const int64_t botMax = dims.y() / 2;
     const int64_t topMin = botMax + dims.y() % 2;
 
-    auto robots = input | Split('\n') | views::transform(Constructor<Robot>{}) | ranges::to_vector;
+    auto robots = input | Split('\n') | std::views::transform(Constructor<Robot>{}) | ranges::to_vector;
     std::array<size_t, 4> quadrantCounts{};
     for (const Robot& robot : robots) {
         Pos2D endPosition = (robot.position + robot.velocity * 100);

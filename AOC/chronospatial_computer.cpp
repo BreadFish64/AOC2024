@@ -13,7 +13,7 @@ struct Computer {
         ++lineIt;
         ++lineIt;
         ++lineIt;
-        program = (*lineIt++).substr(9) | Split(',') | views::transform(ParseNumber<uint8_t>) | ranges::to_vector;
+        program = (*lineIt++).substr(9) | Split(',') | std::views::transform(ParseNumber<uint8_t>) | ranges::to_vector;
     }
 
     std::string run(const uint64_t init) const {
@@ -82,7 +82,7 @@ struct Computer {
 
     uint64_t reverse() const {
         uint64_t a{0};
-        for (const uint8_t outputByte : program | views::reverse) {
+        for (const uint8_t outputByte : program | std::views::reverse) {
             const uint8_t b4 = outputByte;
             const uint8_t b3 = b4 ^ 7;
             uint8_t b1{0};

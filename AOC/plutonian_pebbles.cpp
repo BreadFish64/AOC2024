@@ -32,7 +32,7 @@ size_t CountExpanded(uint64_t pebble) {
 
 template <size_t depth>
 size_t DoPart(std::string_view input) {
-    return ranges::fold_left(input | ParseNumbers<size_t> | views::transform(CountExpanded<depth>), size_t{},
+    return ranges::fold_left(input | ParseNumbers<size_t> | std::views::transform(CountExpanded<depth>), size_t{},
                              std::plus{});
 }
 
@@ -46,7 +46,7 @@ size_t CountExpanded2(const uint64_t initialPebble) {
             } else {
                 unsigned digits = LogPlusOne<10>(pebble);
                 if (digits % 2 == 0) {
-                    size_t power = Power(10_size_t, digits / 2);
+                    size_t power = Power(10z, digits / 2);
                     newPebbles[pebble / power] += count;
                     newPebbles[pebble % power] += count;
                 } else {
@@ -57,12 +57,13 @@ size_t CountExpanded2(const uint64_t initialPebble) {
         pebbles.swap(newPebbles);
         newPebbles.clear();
     }
-    return ranges::fold_left(pebbles | views::transform(&std::pair<const uint64_t, size_t>::second), size_t{}, std::plus{});
+    return std::ranges::fold_left(pebbles | std::views::transform(&std::pair<const uint64_t, size_t>::second), size_t{},
+                                  std::plus{});
 }
 
 size_t DoPart2(std::string_view input) {
-    return ranges::fold_left(input | ParseNumbers<size_t> | views::transform(CountExpanded2), size_t{},
-                             std::plus{});
+    return std::ranges::fold_left(input | ParseNumbers<size_t> | std::views::transform(CountExpanded2), size_t{},
+                                  std::plus{});
 }
 
 } // namespace

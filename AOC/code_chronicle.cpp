@@ -3,7 +3,7 @@ namespace {
 template <bool isKey>
 std::array<std::int8_t, 5> ParseLockOrKey(std::string_view input) {
     std::array<std::int8_t, 5> init{};
-    for (auto [y, line] : views::enumerate(input | Split('\n'))) {
+    for (auto [y, line] : ranges::views::enumerate(input | Split('\n'))) {
         for (size_t x{0}; x < 5; ++x) {
             init[x] = (line[x] == (isKey ? '.' : '#')) ? static_cast<int8_t>(isKey ? (5 - y) : y) : init[x];
         }
@@ -37,7 +37,7 @@ void AocMain(std::string_view input) {
         }
     }
 
-    logger.solution("{}", ranges::count_if(views::cartesian_product(keys, locks), [](auto&& combo) {
+    logger.solution("{}", ranges::count_if(ranges::views::cartesian_product(keys, locks), [](auto&& combo) {
                         // I should really write an apply_view...
                         auto&& [key, lock] = combo;
                         return Fits(key, lock);

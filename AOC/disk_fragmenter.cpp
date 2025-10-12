@@ -25,8 +25,9 @@ FileMap Parse(std::string_view input) {
     size_t back = static_cast<size_t>(input[0] - '0');
     fileMap.add(fileMap.end(), {FileInterval{0, back}, 0});
     size_t fileCount{1};
-    for (auto range : input | views::drop(1) | views::transform([](char c) { return static_cast<size_t>(c - '0'); }) |
-                          ranges::views::chunk(2)) {
+    for (auto range : input | ranges::views::drop(1) | ranges::views::transform([](char c) {
+                          return static_cast<size_t>(c - '0');
+                      }) | ranges::views::chunk(2)) {
         size_t front = back + range[0];
         back         = front + range[1];
         fileMap.add(fileMap.end(), {FileInterval{front, back}, fileCount++});
@@ -40,7 +41,7 @@ size_t ChunkChecksum(const FileMap::value_type& chunk) {
 }
 
 size_t Checksum(const FileMap& fileMap) {
-    return ranges::fold_left(fileMap | views::transform(ChunkChecksum), size_t{}, std::plus{});
+    return std::ranges::fold_left(fileMap | std::views::transform(ChunkChecksum), size_t{}, std::plus{});
 }
 
 size_t FragmentFiles(FileMap fileMap) {

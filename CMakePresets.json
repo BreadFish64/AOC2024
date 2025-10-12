@@ -14,6 +14,7 @@
         "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_C_FLAGS": "-march=native -Wall -Wextra -Werror -Wno-missing-braces",
         "CMAKE_CXX_FLAGS": "-stdlib=libc++ -march=native -Wall -Wextra -Werror -Wno-missing-braces",
+        "CMAKE_BUILD_RPATH": "/usr/lib/x86_64-unknown-linux-gnu",
         "CMAKE_LINKER_TYPE": "LLD",
         "FETCHCONTENT_QUIET": false
       }

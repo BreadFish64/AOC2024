@@ -54,15 +54,17 @@ struct Machine {
     // y = (a0p1 - a1p0) / (a0b1 - a1b0)
     int64_t minimumPrizeCost(Eigen::Vector2<int64_t> offset) const {
         const Eigen::Vector2<int64_t> p{prize + offset};
-        auto [y, yRem] = std::div(a[0] * p[1] - a[1] * p[0], a[0] * b[1] - a[1] * b[0]);
-        if (yRem) return 0;
-        auto [x, xRem] = std::div(p[0] - b[0] * y, a[0]);
-        if (xRem) return 0;
-        return 3 * x + y;
+        auto [y, yRem] = std::div((a[0] * p[1]) - (a[1] * p[0]), (a[0] * b[1]) - (a[1] * b[0]));
+        if (yRem != 0) { return 0;
+}
+        auto [x, xRem] = std::div(p[0] - (b[0] * y), a[0]);
+        if (xRem != 0) { return 0;
+}
+        return (3 * x) + y;
     }
 
-    int64_t part1() const { return minimumPrizeCost({0, 0}); }
-    int64_t part2() const { return minimumPrizeCost({10000000000000, 10000000000000}); }
+    [[nodiscard]] int64_t part1() const { return minimumPrizeCost({0, 0}); }
+    [[nodiscard]] int64_t part2() const { return minimumPrizeCost({10000000000000, 10000000000000}); }
 };
 
 } // namespace
@@ -70,7 +72,7 @@ struct Machine {
 void AocMain(std::string_view input) {
     // input                         = test;
     std::vector<Machine> machines = StopWatch<std::micro>::Run("Parsing", [&] {
-        return input | Split("\n\n"sv) | views::transform(Constructor<Machine>{}) | ranges::to_vector;
+        return input | Split("\n\n"sv) | std::views::transform(Constructor<Machine>{}) | ranges::to_vector;
     });
 
     logger.solution("Part 1: {}", StopWatch<std::micro>::Run("Part 1", [&] {
@@ -80,7 +82,12 @@ void AocMain(std::string_view input) {
                         return ranges::accumulate(machines, int64_t{}, std::plus{}, &Machine::part2);
                     }));
 
-    std::vector<double> a0, a1, b0, b1, p0, p1;
+    std::vector<double> a0;
+    std::vector<double> a1;
+    std::vector<double> b0;
+    std::vector<double> b1;
+    std::vector<double> p0;
+    std::vector<double> p1;
     const auto deinterleave = [&machines](std::vector<double>& column, auto&& proj) {
         column.resize(machines.size());
         ranges::transform(machines, column.begin(), proj);

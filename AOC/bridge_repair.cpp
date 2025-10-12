@@ -7,13 +7,13 @@ struct Equation {
     Equation(std::string_view line) {
         const std::size_t colon{line.find(':')};
         test    = ParseNumber<uint64_t>(line.substr(0, colon));
-        numbers = line.substr(colon + 2) | Split(' ') | views::transform(ParseNumber<uint64_t>) |
+        numbers = line.substr(colon + 2) | Split(' ') | std::views::transform(ParseNumber<uint64_t>) |
                   ranges::to<decltype(numbers)>;
     }
 };
 
 constexpr uint64_t concat(uint64_t lhs, uint64_t rhs) {
-    return lhs * Power(10, LogPlusOne<10>(rhs)) + rhs;
+    return (lhs * Power(10, LogPlusOne<10>(rhs))) + rhs;
 }
 
 template <bool tryConcat>
@@ -44,15 +44,15 @@ bool Solveable(const Equation& equation) {
 }
 
 std::vector<Equation> Parse(std::string_view input) {
-    return input | Split('\n') | views::transform(Constructor<Equation>{}) | ranges::to_vector;
+    return input | Split('\n') | std::views::transform(Constructor<Equation>{}) | ranges::to_vector;
 }
 
 int64_t Part1(std::span<const Equation> equations) {
-    return ranges::fold_left(equations | views::filter(Solveable<false>) | views::transform(&Equation::test),
+    return std::ranges::fold_left(equations | std::views::filter(Solveable<false>) | std::views::transform(&Equation::test),
                              std::int64_t{}, std::plus{});
 }
 int64_t Part2(std::span<const Equation> equations) {
-    return ranges::fold_left(equations | views::filter(Solveable<true>) | views::transform(&Equation::test),
+    return std::ranges::fold_left(equations | std::views::filter(Solveable<true>) | std::views::transform(&Equation::test),
                              std::int64_t{}, std::plus{});
 }
 

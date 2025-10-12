@@ -12,7 +12,7 @@ void AocMain(std::string_view input) {
     ranges::sort(rightList);
 
     int64_t diff{};
-    for (auto [lhs, rhs] : views::zip(leftList, rightList)) {
+    for (auto [lhs, rhs] : ranges::views::zip(leftList, rightList)) {
         diff += std::abs(rhs - lhs);
     }
     logger.solution("{}", diff);

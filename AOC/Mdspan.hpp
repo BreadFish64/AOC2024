@@ -19,20 +19,26 @@ using Kokkos::Experimental::mdarray;
 struct ZYX {
     template <class Self>
         requires(std::tuple_size_v<std::remove_cvref_t<Self>> >= 1)
-    [[attr_forceinline]] decltype(auto) x(this Self&& self) {
+    [[attr_forceinline]] constexpr decltype(auto) x(this Self&& self) {
         return std::forward<Self>(self)[std::tuple_size_v<std::remove_cvref_t<Self>> - 1];
     }
 
     template <class Self>
         requires(std::tuple_size_v<std::remove_cvref_t<Self>> >= 2)
-    [[attr_forceinline]] decltype(auto) y(this Self&& self) {
+    [[attr_forceinline]] constexpr decltype(auto) y(this Self&& self) {
         return std::forward<Self>(self)[std::tuple_size_v<std::remove_cvref_t<Self>> - 2];
     }
 
     template <class Self>
         requires(std::tuple_size_v<std::remove_cvref_t<Self>> >= 3)
-    [[attr_forceinline]] decltype(auto) z(this Self&& self) {
+    [[attr_forceinline]] constexpr decltype(auto) z(this Self&& self) {
         return std::forward<Self>(self)[std::tuple_size_v<std::remove_cvref_t<Self>> - 3];
+    }
+
+    template <class Self, Self::size_type I>
+    [[attr_forceinline]] constexpr decltype(auto) get(this Self&& self) {
+        static_assert(I < std::tuple_size_v<std::remove_cvref_t<Self>>);
+        return std::forward<Self>(self)[I];
     }
 };
 
@@ -251,18 +257,6 @@ struct std::tuple_size<Vec<IndexType, Rank>> : public integral_constant<std::siz
 template <std::size_t I, class IndexType, std::size_t Rank>
 struct std::tuple_element<I, Vec<IndexType, Rank>> {
     using type = IndexType;
-};
-
-template <std::size_t I, typename IndexType, std::size_t Rank>
-    requires(I < Rank)
-[[attr_forceinline]] inline const IndexType& get(const Vec<IndexType, Rank>& arr) {
-    return arr[I];
-};
-
-template <std::size_t I, typename IndexType, std::size_t Rank>
-    requires(I < Rank)
-[[attr_forceinline]] inline IndexType& get(Vec<IndexType, Rank>& arr) {
-    return arr[I];
 };
 
 template <class MultiDim>

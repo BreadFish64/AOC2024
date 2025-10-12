@@ -2,7 +2,11 @@
     "Checks": [
         "-*",
         "boost-*",
+        
         "bugprone-*",
+        # Excessive for this project
+        "-bugprone-easily-swappable-parameters",
+
         "clang-analyzer-*",
         "concurrency-*",
         "cppcoreguidelines-*",
@@ -71,5 +75,6 @@
         "cppcoreguidelines-special-member-functions.AllowImplicitlyDeletedCopyOrMove": true,
 
         "misc-const-correctness.AnalyzeValues": false,
+        "misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic": true, 
     }
 }
